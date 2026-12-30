@@ -1,6 +1,0 @@
-{
-  "name": "y2jb-pkg",
-  "main": "src/puente.js",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./docs" }
-}

@@ -5,9 +5,9 @@ Web para descargar la app oficial de YouTube de PS5 en un solo `.pkg`, también 
 ## Cómo funciona
 
 - `docs/`: la página.
-- `src/puente.js`: puente de Cloudflare Workers. Lee las piezas de los servidores de Sony y las entrega seguidas, como un solo archivo. No guarda nada.
+- `main.js`: puente para Deno Deploy. Lee las piezas de los servidores de Sony y las entrega seguidas, como un solo archivo. No guarda nada.
 - `enlaces.json`: el enlace `_sc.pkg` de cada versión y región.
-- `src/piezas.json`: lo genera solo la acción «Piezas» a partir de `enlaces.json`, comprobando tamaños y huellas.
+- `piezas.json`: lo genera solo la acción «Piezas» a partir de `enlaces.json`, comprobando tamaños y huellas.
 
 Este repositorio no contiene ningún `.pkg`.
 

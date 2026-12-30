@@ -1,0 +1,13 @@
+name: Diagnostico
+on: {push: {branches: [diagnostico]}}
+permissions: {contents: read}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with: {deno-version: v2.x}
+      - run: python3 scripts/piezas.py
+      - run: cat piezas.json
+      - run: bash scripts/prueba.sh
