@@ -65,7 +65,7 @@ def pieza(p, desde, cache):
 
 def main():
     salida, cache = {}, {}
-    shutil.rmtree(SALIDA, ignore_errors=True)
+    shutil.rmtree(SALIDA / "sc", ignore_errors=True)
     (SALIDA / "sc").mkdir(parents=True)
     shutil.copy(RAIZ / "docs" / "index.html", SALIDA)
     for v in json.loads((RAIZ / "enlaces.json").read_text()):

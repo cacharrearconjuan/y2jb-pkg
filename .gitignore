@@ -1,5 +1,6 @@
 node_modules/
 .wrangler/
 __pycache__/
-salida/
+salida/*
+!salida/.gitkeep
 src/piezas.json

@@ -3,7 +3,7 @@
 set -eu
 npx --yes wrangler@4 dev --port 8000 > /tmp/w.log 2>&1 & P=$!; trap 'kill $P' EXIT
 U=http://127.0.0.1:8000
-for _ in $(seq 60); do curl -sf -o /dev/null $U/ && break; sleep 1; done
+for _ in $(seq 150); do curl -sf -o /dev/null $U/ && break; sleep 1; done
 python3 - <<'PY' > /tmp/lista
 import json
 for k,p in json.load(open("src/piezas.json")).items(): print(k,p["nombre"],p["total"],p["piezas"][0]["url"], "salida"+p["piezas"][1]["copia"])

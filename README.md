@@ -11,7 +11,7 @@ Web para descargar la app oficial de YouTube de PS5 en un solo `.pkg`, también 
 
 Este repositorio no contiene ningún `.pkg`.
 
-En Cloudflare, el comando de construcción es `python3 scripts/piezas.py` y el de despliegue, `npx wrangler deploy`.
+En Cloudflare basta con el comando de despliegue, `npx wrangler deploy`: la construcción está en `wrangler.jsonc`.
 
 ## Añadir una versión
 
