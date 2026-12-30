@@ -81,8 +81,8 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
   <div class="b"><button id="si">Unir y descargar</button><button id="no" class="no">Cancelar</button></div>
 </dialog>
 <script>
-// Dirección del puente. Vacía si la web se abre desde el propio puente.
-const PUENTE = "";
+// La página puede estar en GitHub o en el propio puente; la descarga la hace siempre el puente.
+const PUENTE = location.hostname.endsWith(".github.io") ? "https://y2jb-pkg.cacharrear.workers.dev" : "";
 const $ = (i) => document.getElementById(i), aviso = (t) => { $("aviso").textContent = t; };
 const elegido = () => [$("fw").selectedOptions[0], $("reg").selectedOptions[0]];
 const pintar = () => {
