@@ -8,4 +8,5 @@ jobs:
       - uses: actions/checkout@v5
       - uses: denoland/setup-deno@v2
         with: {deno-version: v2.x}
-      - run: bash scripts/diag.sh
+      - run: python3 scripts/piezas.py > /dev/null
+      - run: bash scripts/prueba.sh

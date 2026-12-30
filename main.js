@@ -1,12 +1,11 @@
 // Puente: lee las piezas de los servidores de Sony y las entrega seguidas,
 // como un solo archivo. No guarda nada.
 import { createHash } from "node:crypto";
+import https from "node:https";
 
 const leer = (f) => Deno.readTextFileSync(new URL(f, import.meta.url));
 const PAQUETES = JSON.parse(leer("./piezas.json"));
 const PAGINA = leer("./docs/index.html");
-// Sony firma uno de sus servidores con su propia raíz: se comprueba contra ella.
-const sony = Deno.createHttpClient({ caCerts: [leer("./scripts/sony-root.pem")] });
 
 const CORS = { "Access-Control-Allow-Origin": "*" };
 const texto = (t, status, extra) =>
@@ -20,10 +19,49 @@ function rango(cabecera, total) {
   return a > b || a >= total ? "mal" : [a, b];
 }
 
+// El servidor https de Sony usa una raíz propia y firma SHA-1, que Deno no
+// admite. No hace falta fiarse de la conexión: la pieza se baja entera y no se
+// entrega nada si su huella no es la de piezas.json, que scripts/piezas.py
+// calcula comprobando el certificado contra esa raíz.
+const enMemoria = new Map();
+function comprobada(pieza) {
+  let p = enMemoria.get(pieza.url);
+  if (!p) {
+    p = new Promise((bien, mal) => {
+      const req = https.get(pieza.url, { rejectUnauthorized: false, timeout: 30000 }, (res) => {
+        if (res.statusCode !== 200) return req.destroy(new Error(`Sony ha contestado ${res.statusCode}`));
+        const datos = new Uint8Array(pieza.tam);
+        let n = 0;
+        res.on("data", (c) => {
+          if (n + c.length > pieza.tam) return req.destroy(new Error("sobran datos"));
+          datos.set(c, n);
+          n += c.length;
+        });
+        res.on("error", mal);
+        res.on("end", () =>
+          n === pieza.tam && createHash("sha256").update(datos).digest("hex") === pieza.sha256
+            ? bien(datos)
+            : mal(new Error("una pieza ha llegado mal")));
+      });
+      req.on("timeout", () => req.destroy(new Error("Sony tarda demasiado")));
+      req.on("error", mal);
+    });
+    enMemoria.set(pieza.url, p);
+    p.catch(() => enMemoria.delete(pieza.url));
+    if (enMemoria.size > 4) enMemoria.delete(enMemoria.keys().next().value);
+  }
+  return p;
+}
+
 async function abrir({ pieza, a, b }, signal) {
+  if (pieza.url.startsWith("https:")) {
+    const datos = (await comprobada(pieza)).subarray(a, b + 1);
+    return (function* () {
+      for (let i = 0; i < datos.length; i += 65536) yield datos.slice(i, i + 65536);
+    })();
+  }
   const parcial = a > 0 || b < pieza.tam - 1;
   const r = await fetch(pieza.url, {
-    client: sony,
     signal,
     redirect: "error",
     headers: parcial ? { Range: `bytes=${a}-${b}` } : {},
@@ -83,7 +121,9 @@ async function descargar(req, paq) {
   const corte = new AbortController();
   let primero;
   try {
-    primero = await abrir(trozos[0], corte.signal);
+    // Las comprobadas se piden ya: si fallan, se sabe antes de empezar.
+    const antes = trozos.filter((t) => t.pieza.url.startsWith("https:")).map((t) => comprobada(t.pieza));
+    [primero] = await Promise.all([abrir(trozos[0], corte.signal), ...antes]);
   } catch (e) {
     console.error(e);
     return texto("Ahora mismo no se puede leer de Sony. Prueba dentro de un rato.", 502);

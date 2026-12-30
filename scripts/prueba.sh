@@ -1,7 +1,6 @@
 #!/bin/bash
 # Descarga por el puente cada paquete y compara la huella con la de unir las piezas a mano.
 set -eu
-openssl s_client -connect sgst.prod.dl.playstation.net:443 -servername sgst.prod.dl.playstation.net -cipher DEFAULT@SECLEVEL=0 </dev/null 2>/dev/null | openssl x509 -noout -text | grep -E 'Signature Algorithm|Public-Key|Issuer:' | sort -u
 PORT=8000 deno run -A main.js & P=$!; trap 'kill $P' EXIT; sleep 4
 U=http://127.0.0.1:8000
 python3 - <<'PY' > /tmp/lista
