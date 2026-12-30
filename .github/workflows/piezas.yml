@@ -1,0 +1,22 @@
+name: Piezas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [enlaces.json, scripts/**, .github/workflows/piezas.yml]
+permissions:
+  contents: write
+concurrency: piezas
+jobs:
+  piezas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/piezas.py
+      - run: |
+          git diff --quiet src/piezas.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Actualiza la lista de piezas" src/piezas.json
+          git push

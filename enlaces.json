@@ -1,0 +1,42 @@
+[
+  {
+    "version": "01.000.003",
+    "desde": "4.03",
+    "hasta": "12.40",
+    "sc": {
+      "USA": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01650_00/app/info/7/f_cfbc3abdcd214584551586f604b4d8538750889cd41704788e5f24bbc6685327/UP4381-PPSA01650_00-YOUTUBESIEA00000_sc.pkg",
+      "EUR": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01651_00/app/info/7/f_642d948a1fce26e2bfb058a05de64d66fddda8dd1107bce613092e6a473e58a5/EP4381-PPSA01651_00-YOUTUBESIEE00000_sc.pkg",
+      "JPN": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01652_00/app/info/7/f_f9dbeb331803c693bb35880c27eec20fc4f493344f786df9cd3697d6e384bb23/JA0004-PPSA01652_00-YOUTUBESIEJA0000_sc.pkg"
+    }
+  },
+  {
+    "version": "01.000.030",
+    "desde": "12.60",
+    "hasta": "13.20",
+    "sc": {
+      "USA": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01650_00/app/info/27/f_007bf7912dd87501f2f6ac5bd4c8f640a5314879ad3d561ef1e12c3110a9a207/UP4381-PPSA01650_00-YOUTUBESIEA00000_sc.pkg",
+      "EUR": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01651_00/app/info/27/f_2c74103fea8b64fbcbece44bb8daa13d766f3443ef81bd5c5c8648421d93d4ce/EP4381-PPSA01651_00-YOUTUBESIEE00000_sc.pkg",
+      "JPN": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01652_00/app/info/27/f_639eeccf00d38ca932ee585154aebc9d7d0fda1242fdc02d4485d1dbc2a3753a/JA0004-PPSA01652_00-YOUTUBESIEJA0000_sc.pkg"
+    }
+  },
+  {
+    "version": "01.009.253",
+    "desde": "13.40",
+    "hasta": "13.60",
+    "sc": {
+      "USA": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01650_00/app/info/32/f_5ed0f287cd16d18925ca5f57e2a42fd438560dc44cb42f2cf66ea817794b4320/UP4381-PPSA01650_00-YOUTUBESIEA00000_sc.pkg",
+      "EUR": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01651_00/app/info/32/f_6ed4cf5926b476e3c73513a8834cfc0f86f55a4f10d1f8d965730978429799b3/EP4381-PPSA01651_00-YOUTUBESIEE00000_sc.pkg",
+      "JPN": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01652_00/app/info/32/f_ce49a186b29b3b264440ffa2e49d64797b95db975d7d89c328a54bf5a43f5c86/JA0004-PPSA01652_00-YOUTUBESIEJA0000_sc.pkg"
+    }
+  },
+  {
+    "version": "01.009.371",
+    "desde": "14.00",
+    "hasta": "14.42",
+    "sc": {
+      "USA": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01650_00/app/info/33/f_7f68c3916efad1cc18cded591bc403a5c533c38cb2de8ee77851fb60030f2369/UP4381-PPSA01650_00-YOUTUBESIEA00000_sc.pkg",
+      "EUR": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01651_00/app/info/33/f_83f4739876d5904ad07841098c04b5188a58a5104bc2a4ac148d44ca85b92f67/EP4381-PPSA01651_00-YOUTUBESIEE00000_sc.pkg",
+      "JPN": "https://sgst.prod.dl.playstation.net/sgst/prod/00/PPSA01652_00/app/info/33/f_e8cec2c2b3116aab4b3677a10c231e9aba0a47893cc234420239fffad5a1afd9/JA0004-PPSA01652_00-YOUTUBESIEJA0000_sc.pkg"
+    }
+  }
+]

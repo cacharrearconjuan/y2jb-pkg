@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube para PS5 en .pkg</title>
+<style>
+:root{color-scheme:light;--f:#15803d;--c:#fff;--l:#0b4a22;--t:#000;--s:#000;--a:#06381a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--f);color:#fff;font:17px/1.5 system-ui,sans-serif;padding:20px 16px}
+main{width:100%;max-width:460px}
+main p{color:#fff}
+h1{font-size:1.75rem;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 20px;color:var(--s)}
+label{display:block;font-weight:600;margin:0 0 6px}
+select,button{width:100%;font:inherit;min-height:52px;border-radius:10px}
+select{background:var(--c);color:var(--t);font-weight:700;border:1px solid var(--l);padding:0 12px;margin-bottom:18px}
+button{border:0;background:var(--a);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.no{background:none;color:var(--t);border:1px solid var(--l)}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#aviso{margin:16px 0 0;min-height:1.5em}
+dialog{font-weight:700;width:min(440px,calc(100% - 32px));background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:14px;padding:22px}
+dialog::backdrop{background:#0f2e1c99}
+h2{margin:0 0 10px;font-size:1.3rem}
+#nombre{display:block;overflow-wrap:anywhere;color:var(--t);font:700 .95rem/1.5 ui-monospace,monospace;margin-bottom:20px}
+.b{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube para PS5 en .pkg</h1>
+  <p>Elige tu consola y pulsa el botón. Se descarga un solo archivo, ya unido.</p>
+  <label for="fw">Firmware de tu PS5</label>
+  <select id="fw">
+    <option value="01.000.003" data-r="4.03_a_12.40">4.03 a 12.40 (app 01.000.003)</option>
+    <option value="01.000.030" data-r="12.60_a_13.20">12.60 a 13.20 (app 01.000.030)</option>
+    <option value="01.009.253" data-r="13.40_a_13.60">13.40 a 13.60 (app 01.009.253)</option>
+    <option value="01.009.371" data-r="14.00_a_14.42">14.00 a 14.42 (app 01.009.371)</option>
+  </select>
+  <label for="reg">Región</label>
+  <select id="reg">
+    <option value="USA" data-t="PPSA01650">Estados Unidos (PPSA01650)</option>
+    <option value="EUR" data-t="PPSA01651">Europa (PPSA01651)</option>
+    <option value="JPN" data-t="PPSA01652">Japón (PPSA01652)</option>
+  </select>
+  <button id="ir">Descargar</button>
+  <p id="aviso" role="status"></p>
+</main>
+<dialog id="d" aria-labelledby="dt">
+  <h2 id="dt">Se va a unir automáticamente</h2>
+  <p>Las piezas se leen de los servidores de Sony y te llegan en un solo archivo de unos 100 MB:</p>
+  <span id="nombre"></span>
+  <div class="b"><button id="si">Unir y descargar</button><button id="no" class="no">Cancelar</button></div>
+</dialog>
+<script>
+// Dirección del puente de Cloudflare. Vacía si la web se abre desde el propio puente.
+const PUENTE = "";
+const $ = (i) => document.getElementById(i), aviso = (t) => { $("aviso").textContent = t; };
+$("ir").onclick = () => {
+  const f = $("fw").selectedOptions[0], r = $("reg").selectedOptions[0];
+  $("nombre").textContent = `YouTube.${r.dataset.t}.${r.value}.${f.value}_${f.dataset.r}.pkg`;
+  aviso(""); $("d").showModal();
+};
+$("no").onclick = () => $("d").close();
+$("si").onclick = async () => {
+  if (!PUENTE && !/\.workers\.dev$|^127\.0\.0\.1$/.test(location.hostname)) {
+    $("d").close(); aviso("Esto es una vista previa. La descarga funcionará cuando la web esté publicada."); return;
+  }
+  const url = `${PUENTE}/d/${$("reg").value}/${$("fw").value}`;
+  $("d").close(); $("ir").disabled = true; aviso("Preparando la descarga…");
+  try {
+    const r = await fetch(url, { method: "HEAD" });
+    if (!r.ok) throw 0;
+    location.href = url;
+    aviso("Descarga en marcha. Mírala en las descargas de tu navegador.");
+  } catch { aviso("Ahora mismo no se puede descargar. Prueba dentro de un rato."); }
+  $("ir").disabled = false;
+};
+</script>
+</body>
+</html>
