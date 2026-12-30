@@ -1,0 +1,89 @@
+// Puente: lee las piezas de los servidores de Sony y las entrega seguidas,
+// como un solo archivo. La base se lee de Sony en cada descarga; la SC, que está
+// en un servidor de Sony con certificado propio, se baja al construir.
+import PAQUETES from "./piezas.json";
+
+const CORS = { "Access-Control-Allow-Origin": "*" };
+const texto = (t, status, extra) =>
+  new Response(t, { status, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", ...extra } });
+
+export function rango(cabecera, total) {
+  if (!cabecera) return null;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(cabecera.trim());
+  if (!m || (!m[1] && !m[2])) return null;           // formato raro: se manda entero
+  let a, b;
+  if (!m[1]) { a = Math.max(0, total - Number(m[2])); b = total - 1; if (m[2] === "0") return "mal"; }
+  else { a = Number(m[1]); b = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1; }
+  return a > b || a >= total ? "mal" : [a, b];
+}
+
+async function abrir(env, p, a, b) {
+  const parcial = a > 0 || b < p.tam - 1;
+  if (p.copia) {                                      // comprobada al construir (scripts/piezas.py)
+    const r = await env.ASSETS.fetch(new Request("https://interno" + p.copia));
+    if (r.status !== 200) throw new Error(`falta una pieza (${r.status})`);
+    return parcial ? new Response((await r.arrayBuffer()).slice(a, b + 1)).body : r.body;
+  }
+  const r = await fetch(p.url, parcial ? { headers: { Range: `bytes=${a}-${b}` } } : {});
+  if (r.status !== (parcial ? 206 : 200)) {
+    await r.body?.cancel();
+    throw new Error(`Sony ha contestado ${r.status}`);
+  }
+  return r.body;
+}
+
+async function descargar(req, env, ctx, paq) {
+  const etag = `"${paq.nombre}-${paq.total}"`;
+  const ifRange = req.headers.get("If-Range");
+  const rg = ifRange && ifRange !== etag ? null : rango(req.headers.get("Range"), paq.total);
+  if (rg === "mal") return texto("Rango no válido", 416, { "Content-Range": `bytes */${paq.total}` });
+  const [a, b] = rg ?? [0, paq.total - 1];
+  const headers = {
+    ...CORS,
+    "Content-Type": "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${paq.nombre}"`,
+    "Content-Length": String(b - a + 1),
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "no-store, no-transform",
+    ETag: etag,
+    ...(rg && { "Content-Range": `bytes ${a}-${b}/${paq.total}` }),
+  };
+  const status = rg ? 206 : 200;
+  if (req.method === "HEAD") return new Response(null, { status, headers });
+
+  const trozos = [];
+  let ini = 0;
+  for (const p of paq.piezas) {
+    const x = Math.max(a, ini), y = Math.min(b, ini + p.tam - 1);
+    if (x <= y) trozos.push([p, x - ini, y - ini]);
+    ini += p.tam;
+  }
+  // Se piden ya la primera y las guardadas: si algo falla, se sabe antes de empezar.
+  let listas;
+  try { listas = await Promise.all(trozos.map((t, i) => (i === 0 || t[0].copia ? abrir(env, ...t) : null))); }
+  catch (e) { return texto(`No se ha podido leer de Sony: ${e.message}. Prueba dentro de un rato.`, 502); }
+
+  const { readable, writable } = new FixedLengthStream(b - a + 1);
+  ctx.waitUntil((async () => {
+    try {
+      for (let i = 0; i < trozos.length; i++) {
+        const cuerpo = listas[i] ?? (await abrir(env, ...trozos[i]));
+        await cuerpo.pipeTo(writable, { preventClose: true });
+      }
+      await writable.close();
+    } catch (e) {                                     // descarga cortada, nunca un archivo a medias dado por bueno
+      await writable.abort(e).catch(() => {});
+    }
+  })());
+  return new Response(readable, { status, headers });
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    if (req.method !== "GET" && req.method !== "HEAD") return texto("Método no permitido", 405, { Allow: "GET, HEAD" });
+    const { pathname } = new URL(req.url);
+    if (pathname === "/") return env.ASSETS.fetch(req);
+    const paq = pathname.startsWith("/d/") && Object.hasOwn(PAQUETES, pathname.slice(3)) && PAQUETES[pathname.slice(3)];
+    return paq ? descargar(req, env, ctx, paq) : texto("No existe esa versión", 404);
+  },
+};

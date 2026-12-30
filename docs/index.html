@@ -64,7 +64,7 @@ $("ir").onclick = () => {
 };
 $("no").onclick = () => $("d").close();
 $("si").onclick = async () => {
-  if (!PUENTE && !/\.deno\.(dev|net)$|^127\.0\.0\.1$/.test(location.hostname)) {
+  if (!PUENTE && !/\.workers\.dev$|^127\.0\.0\.1$/.test(location.hostname)) {
     $("d").close(); aviso("Esto es una vista previa. La descarga funcionará cuando la web esté publicada."); return;
   }
   const url = `${PUENTE}/d/${$("reg").value}/${$("fw").value}`;
