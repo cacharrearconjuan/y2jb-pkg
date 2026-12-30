@@ -1,0 +1,15 @@
+name: Web publicada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/piezas.py > /dev/null
+      - run: bash scripts/publicada.sh

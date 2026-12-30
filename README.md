@@ -1,5 +1,7 @@
 # y2jb-pkg
 
+**Web: https://y2jb-pkg.cacharrear.workers.dev**
+
 Web para descargar la app oficial de YouTube de PS5 en un solo `.pkg`, también desde el móvil. Eliges firmware y región, y pulsas un botón.
 
 ## Cómo funciona

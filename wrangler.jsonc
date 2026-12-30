@@ -1,6 +1,7 @@
 {
   "name": "y2jb-pkg",
   "main": "src/puente.js",
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   // La construcción va aquí: no hace falta poner "Build command" en Cloudflare.
   "build": { "command": "python3 scripts/piezas.py", "watch_dir": "scripts" },
