@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Lee enlaces.json, pide a Sony la lista de piezas de cada paquete, comprueba
-tamaños y huellas y escribe src/piezas.json, que es lo que usa el puente.
+tamaños y huellas y escribe piezas.json, que es lo que usa el puente.
 No guarda ningún .pkg: los baja, calcula la huella y los descarta."""
 import hashlib, json, re, ssl, sys, urllib.request
 from pathlib import Path
@@ -21,16 +21,15 @@ def contexto_sony():
 
 
 def abrir(url):
-    """Devuelve (respuesta, certificado_publico)."""
     u = urlparse(url)
     if u.hostname not in HOSTS:
         raise ValueError(f"servidor no permitido: {u.hostname}")
     try:
-        return urllib.request.urlopen(url, timeout=60), True
+        return urllib.request.urlopen(url, timeout=60)
     except urllib.error.URLError as e:
         if not isinstance(e.reason, ssl.SSLError):
             raise
-        return urllib.request.urlopen(url, timeout=60, context=contexto_sony()), False
+        return urllib.request.urlopen(url, timeout=60, context=contexto_sony())
 
 
 def huella(resp):
@@ -46,7 +45,7 @@ def pieza(p, desde, cache):
     if int(p.get("fileOffset", desde)) != desde:
         raise ValueError(f"las piezas no van seguidas: {url}")
     if url not in cache:
-        r, publico = abrir(url)
+        r = abrir(url)
         with r:
             sha, n = huella(r)
         if n != tam:
@@ -54,18 +53,7 @@ def pieza(p, desde, cache):
         oficial = str(p.get("hashValue", "")).lower()
         if re.fullmatch(r"[0-9a-f]{64}", oficial) and oficial != sha:
             raise ValueError(f"huella distinta a la de Sony: {url}")
-        dato = {"url": url, "tam": tam}
-        if not publico:
-            if tam > 20_000_000:
-                raise ValueError(f"pieza demasiado grande para comprobarla en el puente: {url}")
-            # El puente no puede validar la raíz de Sony. Se usa http y él
-            # comprueba la huella, calculada aquí por la vía segura.
-            plano = "http://" + url.removeprefix("https://")
-            with urllib.request.urlopen(plano, timeout=60) as r:
-                if huella(r) != (sha, n):
-                    raise ValueError(f"por http no llega lo mismo: {plano}")
-            dato = {"url": plano, "tam": tam, "sha256": sha}
-        cache[url] = dato
+        cache[url] = {"url": url, "tam": tam, "sha256": sha}
     return cache[url]
 
 
@@ -76,7 +64,7 @@ def main():
             titulo = TITULOS[region]
             if not sc.endswith("_sc.pkg") or f"/{titulo}_" not in sc:
                 raise ValueError(f"el enlace no es el SC de {titulo}: {sc}")
-            r, _ = abrir(sc.removesuffix("_sc.pkg") + ".json")
+            r = abrir(sc.removesuffix("_sc.pkg") + ".json")
             with r:
                 lista = json.load(r)["pieces"]
             piezas, total = [], 0
@@ -90,7 +78,7 @@ def main():
             print(f"{nombre}: {len(piezas)} piezas, {total} bytes")
             for p in piezas:
                 print("   ", p["tam"], p["url"])
-    (RAIZ / "src" / "piezas.json").write_text(json.dumps(salida, indent=2) + "\n")
+    (RAIZ / "piezas.json").write_text(json.dumps(salida, indent=2) + "\n")
 
 
 if __name__ == "__main__":
