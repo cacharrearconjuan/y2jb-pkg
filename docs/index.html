@@ -35,8 +35,9 @@ button.no:hover{background:#eef7f0}
 dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:20px;padding:26px 24px 24px;background:#fff;color:#000;font-weight:700}
 dialog::backdrop{background:#021a0dcc}
 h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-weight:800}
-#nombre{display:block;margin:16px 0 22px;padding:14px;border-radius:12px;background:#dff7e6;font-weight:800;overflow-wrap:anywhere}
-.b{display:grid;gap:10px}
+.dato{display:block;margin:10px 0 18px;padding:12px 14px;border-radius:12px;background:#dff7e6;font-weight:800;overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+.b{display:grid;gap:10px;margin-top:4px}
 @media (min-width:860px){main{grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}form{padding:32px 30px 30px}}
 @media (prefers-reduced-motion:reduce){#pr{transition:none}}
 </style>
@@ -77,7 +78,9 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
 <dialog id="d" aria-labelledby="dt">
   <h2 id="dt">Se va a unir automáticamente</h2>
   <p>Te llega un solo archivo de unos <span id="total"></span> MB con este nombre:</p>
-  <span id="nombre"></span>
+  <span id="nombre" class="dato"></span>
+  <p>Cuando esté instalado, copia <span class="nw">download0.dat</span> en esta carpeta de la PS5:</p>
+  <span id="ruta" class="dato"></span>
   <div class="b"><button id="si">Unir y descargar</button><button id="no" class="no">Cancelar</button></div>
 </dialog>
 <script>
@@ -96,6 +99,7 @@ $("f").onsubmit = (e) => {
   const [f, r] = elegido();
   $("total").textContent = +f.dataset.mb + 26;
   $("nombre").textContent = `YouTube.${r.dataset.t}.${r.value}.${f.value}_${f.dataset.r}.pkg`;
+  $("ruta").textContent = `/user/download/${r.dataset.t}`;
   aviso(""); $("d").showModal();
 };
 $("no").onclick = () => $("d").close();
