@@ -87,12 +87,14 @@ async function soporte() {
   // y otro distinto para 14.00+, ambos en el mismo "latest").
   let max = null;
   let dats = [];
+  let page = "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest";
   try {
     const r = await fetch("https://api.github.com/repos/itsPLK/ps5-y2jb-autoloader/releases/latest",
       { headers: { "User-Agent": "y2jb-pkg", "Accept": "application/vnd.github+json" },
         cf: { cacheTtl: 21600, cacheEverything: true } });
     if (r.ok) {
       const j = await r.json();
+      page = j.html_url || page;
       dats = (j.assets || [])
         .filter((a) => /\.dat$/i.test(a.name || ""))
         .map((a) => ({ name: a.name, url: a.browser_download_url }));
@@ -110,7 +112,7 @@ async function soporte() {
     dats = [{ name: "download0.dat",
       url: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat" }];
   }
-  return new Response(JSON.stringify({ max, dats }),
+  return new Response(JSON.stringify({ max, dats, page }),
     { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
 }
 

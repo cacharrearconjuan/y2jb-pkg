@@ -93,27 +93,22 @@ const EN = !(navigator.language || "").toLowerCase().startsWith("es");
 const $ = (i) => document.getElementById(i), aviso = (t) => { $("aviso").textContent = t; };
 // Hasta qué firmware hay download0.dat. Valor de respaldo; el puente da el real
 // leyendo el README del autoloader, así que cuando soporten 14.xx se enciende solo.
-let SOP = { max: "13.60", dats: [{ name: "download0.dat", url: DAT }] };
+let SOP = { max: "13.60", page: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest", dats: [{ name: "download0.dat", url: DAT }] };
 const leFw = (a, b) => { const x = a.split("."), y = b.split("."); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d < 0; } return true; };
 const datFor = (upper) => {
-  // upper = firmware máximo de la versión elegida (p.ej. "13.60" o "14.42")
+  // ¿El autoloader ya soporta ese firmware? Si sí, el boton lleva al ultimo
+  // release (ahi esta el download0.dat que toque). Si no, no hay boton.
   const dats = SOP.dats || [];
   const ge14 = leFw("14.00", upper); // ¿upper >= 14.00?
+  let sop;
   if (ge14) {
-    // primero, un archivo cuyo nombre indique 14 (segundo download0.dat del mismo release)
-    const d14 = dats.find((x) => /14/.test(x.name));
-    if (d14) return d14.url;
-    // si solo hay uno y el README ya cubre ese firmware, vale ese
-    if (dats.length === 1 && SOP.max && leFw(upper, SOP.max)) return dats[0].url;
-    return null; // ante la duda, sin enlace
+    sop = dats.some((x) => /14/.test(x.name)) || (!!SOP.max && leFw(upper, SOP.max));
+  } else {
+    sop = !!SOP.max && leFw(upper, SOP.max);
   }
-  // upper <= 13.60: hace falta que el soporte llegue ahí
-  if (!SOP.max || !leFw(upper, SOP.max)) return null;
-  const d = dats.find((x) => (x.name || "").toLowerCase() === "download0.dat")
-    || dats.find((x) => !/14/.test(x.name)) || dats[0];
-  return d ? d.url : null;
+  return sop ? (SOP.page || "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest") : null;
 };
-(async () => { try { const r = await fetch(`${PUENTE}/soporte`); const j = await r.json(); if (j && Array.isArray(j.dats) && j.dats.length) SOP = { max: j.max || "", dats: j.dats }; } catch (e) {} pintar(); })();
+(async () => { try { const r = await fetch(`${PUENTE}/soporte`); const j = await r.json(); if (j && Array.isArray(j.dats) && j.dats.length) SOP = { max: j.max || "", dats: j.dats, page: j.page || SOP.page }; } catch (e) {} pintar(); })();
 
 const T = {
   h1:    ["YouTube para PS5 en .pkg", "YouTube for PS5 as a .pkg"],
