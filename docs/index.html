@@ -90,6 +90,11 @@ const PUENTE = location.hostname.endsWith(".github.io") ? "https://y2jb-pkg.cach
 const DAT = "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat";
 const EN = !(navigator.language || "").toLowerCase().startsWith("es");
 const $ = (i) => document.getElementById(i), aviso = (t) => { $("aviso").textContent = t; };
+// Hasta qué firmware hay download0.dat. Valor de respaldo; el puente da el real
+// leyendo el README del autoloader, así que cuando soporten 14.xx se enciende solo.
+let SOP = { max: "13.60", dat: DAT };
+const leFw = (a, b) => { const x = a.split("."), y = b.split("."); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d < 0; } return true; };
+(async () => { try { const r = await fetch(`${PUENTE}/soporte`); const j = await r.json(); if (j && j.max) SOP = { max: j.max, dat: j.dat || DAT }; } catch (e) {} })();
 
 const T = {
   h1:    ["YouTube para PS5 en .pkg", "YouTube for PS5 as a .pkg"],
@@ -103,7 +108,7 @@ const T = {
   si:    ["Unir y descargar", "Join and download"],
   no:    ["Cancelar", "Cancel"],
   datp:  ["Descarga el ultimo download0.dat para esa version:", "Download the latest download0.dat for that version:"],
-  datno: ["Aun no hay download0.dat para 14.00 o superior.", "There's no download0.dat for 14.00 or higher yet."],
+  datno: ["Aun no hay download0.dat compatible para ese firmware.", "There's no compatible download0.dat for that firmware yet."],
   preview: ["Esto es una vista previa. La descarga funciona en la web publicada.", "This is a preview. The download works on the published site."],
   prep:  ["Preparando la descarga\u2026", "Preparing the download\u2026"],
   go:    ["Descarga en marcha. Mirala en las descargas de tu navegador.", "Download started. Check your browser's downloads."],
@@ -114,7 +119,7 @@ T.dd[0]    = "Las dos piezas que se unen: la app y la de tu regi\u00f3n";
 T.lreg[0]  = "Regi\u00f3n";
 T.dt[0]    = "Se va a unir autom\u00e1ticamente";
 T.datp[0]  = "Descarga el \u00faltimo download0.dat para esa versi\u00f3n:";
-T.datno[0] = "A\u00fan no hay download0.dat para 14.00 o superior.";
+T.datno[0] = "A\u00fan no hay download0.dat compatible para ese firmware.";
 T.go[0]    = "Descarga en marcha. M\u00edrala en las descargas de tu navegador.";
 const tr = (k) => T[k][EN ? 1 : 0];
 
@@ -148,10 +153,11 @@ $("f").onsubmit = (e) => {
   $("total").textContent = +f.dataset.mb + 26;
   $("nombre").textContent = `YouTube.${r.dataset.t}.${r.value}.${f.value}_${f.dataset.r}.pkg`;
   $("ruta").textContent = `/user/download/${r.dataset.t}`;
-  const hayDat = f.dataset.dat === "1";
+  const upper = f.dataset.r.split("_a_")[1];
+  const hayDat = !!SOP.max && leFw(upper, SOP.max);
   $("dat").style.display = hayDat ? "block" : "none";
   $("datp").textContent = hayDat ? tr("datp") : tr("datno");
-  if (hayDat) $("dat").href = DAT;
+  if (hayDat) $("dat").href = SOP.dat;
   aviso(""); $("d").showModal();
 };
 $("no").onclick = () => $("d").close();

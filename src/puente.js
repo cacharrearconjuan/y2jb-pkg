@@ -78,11 +78,30 @@ async function descargar(req, env, ctx, paq) {
   return new Response(readable, { status, headers });
 }
 
+// Lee del README del autoloader hasta qué firmware soporta (línea "Supports PS5
+// firmwares 4.03-13.60"). Así, cuando añadan 14.xx, la web lo detecta sola.
+async function soporte() {
+  let max = null;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/itsPLK/ps5-y2jb-autoloader/main/README.md",
+      { cf: { cacheTtl: 21600, cacheEverything: true } });
+    if (r.ok) {
+      const m = (await r.text()).match(/Supports PS5 firmwares?\s*[\d.]+\s*[-\u2013]\s*([\d.]+)/i);
+      if (m) max = m[1];
+    }
+  } catch (e) { /* sin conexión: la web usa su valor de respaldo */ }
+  return new Response(JSON.stringify({
+    max,
+    dat: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat",
+  }), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method !== "GET" && req.method !== "HEAD") return texto("Método no permitido", 405, { Allow: "GET, HEAD" });
     const { pathname } = new URL(req.url);
     if (pathname === "/") return env.ASSETS.fetch(req);
+    if (pathname === "/soporte") return soporte();
     const paq = pathname.startsWith("/d/") && Object.hasOwn(PAQUETES, pathname.slice(3)) && PAQUETES[pathname.slice(3)];
     return paq ? descargar(req, env, ctx, paq) : texto("No existe esa versión", 404);
   },
