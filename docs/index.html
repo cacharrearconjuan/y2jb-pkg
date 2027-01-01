@@ -38,14 +38,27 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
 .dato{display:block;margin:10px 0 18px;padding:12px 14px;border-radius:12px;background:#dff7e6;font-weight:800;overflow-wrap:anywhere}
 .nw{white-space:nowrap}
 .b{display:grid;gap:10px;margin-top:4px}
-#d h2{font-size:1.25rem;margin:0 0 7px}
-#d p{margin:8px 0 4px;font-size:.95rem;line-height:1.25}
-#d .dato{margin:4px 0 3px;padding:8px 11px;border-radius:10px}
-#d .b{margin-top:9px;gap:8px}
-#d #si{min-height:48px;font-size:1.1rem}
-#d #no{min-height:42px;font-size:1rem}
-#d .nota{text-align:center;margin:2px 0 0;font-size:.8rem;color:#0a4424;font-weight:700}
+#d{--e:clamp(0px,calc((100vh - 610px)/15),9px)}
+@supports (height:1svh){#d{--e:clamp(0px,calc((100svh - 610px)/15),9px)}}
+#d{max-height:calc(100% - 20px)}
+#d h2{font-size:calc(1.25rem + var(--e)*.3);margin:0 0 calc(7px + var(--e)*.5)}
+#d p{margin:calc(8px + var(--e)) 0 calc(4px + var(--e)*.3);font-size:calc(.95rem + var(--e)*.1);line-height:1.25}
+#d .dato{margin:4px 0 3px;padding:calc(8px + var(--e)*.35) 11px;border-radius:10px;font-size:1rem;line-height:1.35}
+#d a.dato,#v .dato{text-align:center;white-space:pre-line}
+#d a.dato{text-decoration:none;color:#06381a;background:#a6f4b8}
+#d a.dato+.nota+a.dato{margin-top:calc(6px + var(--e)*.4)}
+#d .b{margin-top:calc(9px + var(--e)*1.2);gap:calc(8px + var(--e)*.2)}
+#d #si{min-height:calc(48px + var(--e)*.6);font-size:1.1rem}
+#d #no,#v #vno{min-height:calc(44px + var(--e,0px)*.4);font-size:1rem}
+#d .nota:not(:empty){margin:14px 0 0}
+#d .nota{font-size:.95rem;line-height:1.3}
+#v{text-align:center;padding:24px 20px 20px}
+#v h2{font-size:1.4rem;line-height:1.2;text-wrap:balance}
+#v p{margin:12px 0 0;font-size:1rem;overflow-wrap:anywhere}
+#seg{display:block;margin:14px 0 18px;font-size:4.5rem;line-height:1;font-weight:800;color:#15803d;font-variant-numeric:tabular-nums}
 @media (min-width:860px){main{grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}form{padding:32px 30px 30px}}
+/* moviles bajitos */
+@media (max-height:620px){#d{padding:12px 16px}#d h2{font-size:1.15rem;margin-bottom:4px}#d p{margin:6px 0 3px;font-size:.88rem}#d .dato{padding:5px 10px;font-size:.92rem;line-height:1.3}#d #si{min-height:44px}#d #no{min-height:40px}#d .b{margin-top:7px;gap:6px}}
 @media (prefers-reduced-motion:reduce){#pr{transition:none}}
 </style>
 </head>
@@ -89,11 +102,16 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
   <p id="pruta">Cuando esté instalado, copia <span class="nw">download0.dat</span> en esta carpeta de la PS5:</p>
   <span id="ruta" class="dato"></span>
   <p id="datp" data-i="datp">Descarga el último download0.dat para esa versión:</p>
-  <a id="dat" data-i="datit" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer">download0.dat · itsPLK</a>
+  <a id="dat" data-i="datit" class="dato" target="_blank" rel="noopener">download0.dat · itsPLK</a>
   <div id="datn" class="nota"></div>
-  <a id="p2" data-i="datps" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer;margin-top:6px">download0.dat · PSMacedo (todo junto)</a>
-  <div id="p2n" class="nota"></div>
+  <a id="p2" data-i="datps" class="dato">download0.dat · PSMacedo (todo junto)</a>
   <div class="b"><button id="si" data-i="si">Unir y descargar</button><button id="no" class="no" data-i="no">Cancelar</button></div>
+</dialog>
+<dialog id="v" aria-labelledby="vt">
+  <h2 id="vt" data-i="varias">Hay varias versiones: elige la más nueva.</h2>
+  <p id="vu"></p>
+  <span id="seg" role="timer"></span>
+  <button id="vno" class="no" data-i="no">Cancelar</button>
 </dialog>
 <script>
 const PUENTE = location.hostname.endsWith(".github.io") ? "https://y2jb-pkg.cacharrear.workers.dev" : "";
@@ -117,38 +135,30 @@ const datFor = (upper) => {
   }
   return sop ? (SOP.page || "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest") : null;
 };
-(async () => { try { const r = await fetch(`${PUENTE}/soporte`); const j = await r.json(); if (j && Array.isArray(j.dats) && j.dats.length) SOP = { max: j.max || "", dats: j.dats, page: j.page || SOP.page, p2jb: j.p2jb || SOP.p2jb }; } catch (e) {} pintar(); })();
+(async () => { try { const r = await fetch(`${PUENTE}/soporte`, { cache: "no-cache" }); const j = await r.json(); if (j && Array.isArray(j.dats) && j.dats.length) SOP = { max: j.max || SOP.max, dats: j.dats, page: j.page || SOP.page, p2jb: j.p2jb || SOP.p2jb }; } catch (e) {} pintar(); })();
 
 const T = {
   h1:    ["YouTube para PS5 en .pkg", "YouTube for PS5 as a .pkg"],
   intro: ["Dos piezas de Sony, unidas en un solo archivo listo para instalar.", "Two Sony pieces, joined into a single ready-to-install file."],
-  dd:    ["Las dos piezas que se unen: la app y la de tu region", "The two pieces that join: the app and your region's"],
+  dd:    ["Las dos piezas que se unen: la app y la de tu región", "The two pieces that join: the app and your region's"],
   ytapp: ["App de YouTube", "YouTube app"],
   lfw:   ["Firmware de tu PS5", "Your PS5 firmware"],
-  lreg:  ["Region", "Region"],
+  lreg:  ["Región", "Region"],
   ir:    ["Descargar", "Download"],
-  dt:    ["Se va a unir automaticamente", "It joins automatically"],
+  dt:    ["Se va a unir automáticamente", "It joins automatically"],
   si:    ["Unir y descargar", "Join and download"],
   no:    ["Cancelar", "Cancel"],
-  datp:  ["Descarga el ultimo download0.dat para esa version:", "Download the latest download0.dat for that version:"],
-  datno: ["Aun no hay download0.dat compatible para ese firmware.", "There's no compatible download0.dat for that firmware yet."],
+  datp:  ["Descarga el último download0.dat para esa versión:", "Download the latest download0.dat for that version:"],
+  datno: ["Aún no hay download0.dat compatible para ese firmware.", "There's no compatible download0.dat for that firmware yet."],
   datit: ["download0.dat · itsPLK", "download0.dat · itsPLK"],
-  datps: ["download0.dat · PSMacedo (todo junto)", "download0.dat · PSMacedo (all-in-one)"],
-  datn:  ["itsPLK aun no tiene download0.dat para ese firmware.", "itsPLK has no download0.dat for that firmware yet."],
-  last:  ["Ultima:", "Latest:"],
-  varias:["Hay varias versiones: elige la mas nueva.", "Several versions: pick the newest."],
+  datps: ["download0.dat · PSMacedo\n(todo junto)", "download0.dat · PSMacedo\n(all-in-one)"],
+  last:  ["La última ahora:", "Latest right now:"],
+  varias:["Hay varias versiones: elige la más nueva.", "Several versions: pick the newest."],
   preview: ["Esto es una vista previa. La descarga funciona en la web publicada.", "This is a preview. The download works on the published site."],
   prep:  ["Preparando la descarga\u2026", "Preparing the download\u2026"],
-  go:    ["Descarga en marcha. Mirala en las descargas de tu navegador.", "Download started. Check your browser's downloads."],
+  go:    ["Descarga en marcha. Mírala en las descargas de tu navegador.", "Download started. Check your browser's downloads."],
   err:   ["Ahora mismo no se puede descargar. Prueba dentro de un rato.", "It can't download right now. Try again in a bit."],
 };
-// Textos con tilde en espanol (evitamos problemas de codificacion arriba):
-T.dd[0]    = "Las dos piezas que se unen: la app y la de tu regi\u00f3n";
-T.lreg[0]  = "Regi\u00f3n";
-T.dt[0]    = "Se va a unir autom\u00e1ticamente";
-T.datp[0]  = "Descarga el \u00faltimo download0.dat para esa versi\u00f3n:";
-T.datno[0] = "A\u00fan no hay download0.dat compatible para ese firmware.";
-T.go[0]    = "Descarga en marcha. M\u00edrala en las descargas de tu navegador.";
 const tr = (k) => T[k][EN ? 1 : 0];
 
 function i18n() {
@@ -179,21 +189,35 @@ $("f").onsubmit = (e) => {
   e.preventDefault();
   const [f, r] = elegido();
   $("total").textContent = +f.dataset.mb + 26;
-  $("nombre").textContent = `YouTube.${r.dataset.t}.${r.value}.${f.value}_${f.dataset.r}.pkg`;
+  $("nombre").innerHTML = `YouTube.${r.dataset.t}.${r.value}.${f.value}<wbr>_${f.dataset.r}.pkg`;
   $("ruta").textContent = `/user/download/${r.dataset.t}`;
   const upper = f.dataset.r.split("_a_")[1];
   const urlDat = datFor(upper);
-  $("dat").style.display = urlDat ? "block" : "none";
+  // Sin Y2JB para ese firmware no hay download0.dat que valga, ni de uno ni de otro.
+  $("dat").style.display = $("p2").style.display = $("datp").style.display = urlDat ? "" : "none";
   if (urlDat) $("dat").href = urlDat;
-  $("datn").style.display = urlDat ? "none" : "block";
-  $("datn").textContent = urlDat ? "" : tr("datn");
-  const p2 = (SOP.p2jb && SOP.p2jb.page) || "https://github.com/ps4macedo/y2jb-p2jb/releases/latest";
-  $("p2").href = p2;
-  const ult = SOP.p2jb && SOP.p2jb.last;
-  $("p2n").textContent = ult ? (tr("last") + " " + ult) : tr("varias");
+  $("datn").textContent = urlDat ? "" : tr("datno");
+  $("p2").href = SOP.p2jb.page;
   aviso(""); $("d").showModal();
 };
 $("no").onclick = () => $("d").close();
+// PSMacedo: aviso, cuenta de 5 segundos y al enlace. En la misma pestaña: una
+// nueva, abierta 5 s después del toque, la bloquea el navegador.
+let cuenta;
+$("p2").onclick = (e) => {
+  e.preventDefault();
+  const fin = Date.now() + 5000, url = $("p2").href;
+  $("vu").textContent = SOP.p2jb.last ? `${tr("last")} ${SOP.p2jb.last}` : "";
+  $("seg").textContent = 5; $("v").showModal();
+  clearInterval(cuenta);
+  cuenta = setInterval(() => {
+    const q = Math.ceil((fin - Date.now()) / 1000);
+    if (q > 0) { $("seg").textContent = q; return; }
+    $("v").close(); location.href = url;
+  }, 100);
+};
+$("v").addEventListener("close", () => clearInterval(cuenta));
+$("vno").onclick = () => $("v").close();
 $("si").onclick = async () => {
   $("d").close();
   if (!PUENTE && !/\.workers\.dev$|^127\.0\.0\.1$/.test(location.hostname)) {

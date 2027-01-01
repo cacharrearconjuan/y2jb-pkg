@@ -91,7 +91,7 @@ async function soporte() {
   try {
     const r = await fetch("https://api.github.com/repos/itsPLK/ps5-y2jb-autoloader/releases/latest",
       { headers: { "User-Agent": "y2jb-pkg", "Accept": "application/vnd.github+json" },
-        cf: { cacheTtl: 21600, cacheEverything: true } });
+        cf: { cacheTtl: 1800, cacheEverything: true } });
     if (r.ok) {
       const j = await r.json();
       page = j.html_url || page;
@@ -102,7 +102,7 @@ async function soporte() {
   } catch (e) { /* la web usa su valor de respaldo */ }
   try {
     const r = await fetch("https://raw.githubusercontent.com/itsPLK/ps5-y2jb-autoloader/main/README.md",
-      { cf: { cacheTtl: 21600, cacheEverything: true } });
+      { cf: { cacheTtl: 1800, cacheEverything: true } });
     if (r.ok) {
       const m = (await r.text()).match(/Supports PS5 firmwares?\s*[\d.]+\s*[-\u2013]\s*([\d.]+)/i);
       if (m) max = m[1];
@@ -112,7 +112,7 @@ async function soporte() {
   try {
     const r = await fetch("https://api.github.com/repos/ps4macedo/y2jb-p2jb/releases/latest",
       { headers: { "User-Agent": "y2jb-pkg", "Accept": "application/vnd.github+json" },
-        cf: { cacheTtl: 21600, cacheEverything: true } });
+        cf: { cacheTtl: 1800, cacheEverything: true } });
     if (r.ok) {
       const j = await r.json();
       p2jb.page = j.html_url || p2jb.page;
@@ -128,7 +128,7 @@ async function soporte() {
       url: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat" }];
   }
   return new Response(JSON.stringify({ max, dats, page, p2jb }),
-    { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
+    { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-cache" } });
 }
 
 export default {
