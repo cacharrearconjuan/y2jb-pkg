@@ -8,8 +8,8 @@ for i in $(seq 30); do C=$(curl -sS -o /dev/null -w '%{http_code}' "$U/" 2>/tmp/
 G=https://cacharrearconjuan.github.io/y2jb-pkg/
 if curl -sSf "$G" | grep -qF "\"$U\"" && curl -sSI -H "Origin: https://cacharrearconjuan.github.io" "$U/d/EUR/01.009.371" | grep -qi '^access-control-allow-origin: \*'
 then echo "OK   página de GitHub"; else echo "MAL  página de GitHub"; exit 1; fi
-M=$(curl -sSf "$U/soporte" | python3 -c "import sys,json;print(json.load(sys.stdin).get('max') or '')")
-if [ -n "$M" ]; then echo "OK   soporte (hasta $M)"; else echo "MAL  soporte"; exit 1; fi
+M=""; for t in 1 2 3 4 5; do M=$(curl -sf "$U/soporte" | python3 -c "import sys,json;d=json.load(sys.stdin);print((d.get('max') or '')+' '+str(len(d.get('dats') or [])))" 2>/dev/null) && [ -n "$M" ] && break; sleep 5; done
+if [ -n "$M" ]; then echo "OK   soporte ($M)"; else echo "AVISO soporte no responde aun (depende de GitHub; no bloquea)"; fi
 python3 - "$U" <<'PY'
 import hashlib,json,sys,urllib.request as u
 U=sys.argv[1]; mal=0

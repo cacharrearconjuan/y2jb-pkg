@@ -81,7 +81,23 @@ async function descargar(req, env, ctx, paq) {
 // Lee del README del autoloader hasta qué firmware soporta (línea "Supports PS5
 // firmwares 4.03-13.60"). Así, cuando añadan 14.xx, la web lo detecta sola.
 async function soporte() {
+  // Devuelve, del ÚLTIMO release del autoloader, hasta qué firmware llega
+  // (README) y TODOS los download0.dat que publique, con su nombre y enlace.
+  // La web decide, por firmware, cuál toca (puede haber uno para 4.03-13.60
+  // y otro distinto para 14.00+, ambos en el mismo "latest").
   let max = null;
+  let dats = [];
+  try {
+    const r = await fetch("https://api.github.com/repos/itsPLK/ps5-y2jb-autoloader/releases/latest",
+      { headers: { "User-Agent": "y2jb-pkg", "Accept": "application/vnd.github+json" },
+        cf: { cacheTtl: 21600, cacheEverything: true } });
+    if (r.ok) {
+      const j = await r.json();
+      dats = (j.assets || [])
+        .filter((a) => /\.dat$/i.test(a.name || ""))
+        .map((a) => ({ name: a.name, url: a.browser_download_url }));
+    }
+  } catch (e) { /* la web usa su valor de respaldo */ }
   try {
     const r = await fetch("https://raw.githubusercontent.com/itsPLK/ps5-y2jb-autoloader/main/README.md",
       { cf: { cacheTtl: 21600, cacheEverything: true } });
@@ -89,11 +105,13 @@ async function soporte() {
       const m = (await r.text()).match(/Supports PS5 firmwares?\s*[\d.]+\s*[-\u2013]\s*([\d.]+)/i);
       if (m) max = m[1];
     }
-  } catch (e) { /* sin conexión: la web usa su valor de respaldo */ }
-  return new Response(JSON.stringify({
-    max,
-    dat: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat",
-  }), { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
+  } catch (e) { /* idem */ }
+  if (!dats.length) {
+    dats = [{ name: "download0.dat",
+      url: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat" }];
+  }
+  return new Response(JSON.stringify({ max, dats }),
+    { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
 }
 
 export default {
