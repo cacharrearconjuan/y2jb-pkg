@@ -108,11 +108,24 @@ async function soporte() {
       if (m) max = m[1];
     }
   } catch (e) { /* idem */ }
+  let p2jb = { page: "https://github.com/ps4macedo/y2jb-p2jb/releases/latest", last: null };
+  try {
+    const r = await fetch("https://api.github.com/repos/ps4macedo/y2jb-p2jb/releases/latest",
+      { headers: { "User-Agent": "y2jb-pkg", "Accept": "application/vnd.github+json" },
+        cf: { cacheTtl: 21600, cacheEverything: true } });
+    if (r.ok) {
+      const j = await r.json();
+      p2jb.page = j.html_url || p2jb.page;
+      const as = (j.assets || []).slice().sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      if (as.length) p2jb.last = as[0].name;
+    }
+  } catch (e) { /* respaldo */ }
   if (!dats.length) {
     dats = [{ name: "download0.dat",
       url: "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat" }];
   }
-  return new Response(JSON.stringify({ max, dats, page }),
+  return new Response(JSON.stringify({ max, dats, page, p2jb }),
     { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" } });
 }
 
