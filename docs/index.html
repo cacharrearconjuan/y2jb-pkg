@@ -32,12 +32,19 @@ button.no{background:#fff;color:#000;border:2px solid #000;font-size:1.0625rem;m
 button.no:hover{background:#eef7f0}
 :focus-visible{outline:3px solid #ffe066;outline-offset:3px}
 #aviso:not(:empty){margin-top:16px}
-dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:20px;padding:26px 24px 24px;background:#fff;color:#000;font-weight:700}
+dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:18px;padding:16px 18px 16px;background:#fff;color:#000;font-weight:700}
 dialog::backdrop{background:#021a0dcc}
 h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-weight:800}
 .dato{display:block;margin:10px 0 18px;padding:12px 14px;border-radius:12px;background:#dff7e6;font-weight:800;overflow-wrap:anywhere}
 .nw{white-space:nowrap}
 .b{display:grid;gap:10px;margin-top:4px}
+#d h2{font-size:1.25rem;margin:0 0 7px}
+#d p{margin:8px 0 4px;font-size:.95rem;line-height:1.25}
+#d .dato{margin:4px 0 3px;padding:8px 11px;border-radius:10px}
+#d .b{margin-top:9px;gap:8px}
+#d #si{min-height:48px;font-size:1.1rem}
+#d #no{min-height:42px;font-size:1rem}
+#d .nota{text-align:center;margin:2px 0 0;font-size:.8rem;color:#0a4424;font-weight:700}
 @media (min-width:860px){main{grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}form{padding:32px 30px 30px}}
 @media (prefers-reduced-motion:reduce){#pr{transition:none}}
 </style>
@@ -83,9 +90,9 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
   <span id="ruta" class="dato"></span>
   <p id="datp" data-i="datp">Descarga el último download0.dat para esa versión:</p>
   <a id="dat" data-i="datit" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer">download0.dat · itsPLK</a>
-  <div id="datn" style="text-align:center;margin-top:4px;font-size:.78rem;color:#fff;opacity:.85"></div>
-  <a id="p2" data-i="datps" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer;margin-top:10px">download0.dat · PSMacedo (todo junto)</a>
-  <div id="p2n" style="text-align:center;margin-top:4px;font-size:.78rem;color:#fff;opacity:.85"></div>
+  <div id="datn" class="nota"></div>
+  <a id="p2" data-i="datps" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer;margin-top:6px">download0.dat · PSMacedo (todo junto)</a>
+  <div id="p2n" class="nota"></div>
   <div class="b"><button id="si" data-i="si">Unir y descargar</button><button id="no" class="no" data-i="no">Cancelar</button></div>
 </dialog>
 <script>
