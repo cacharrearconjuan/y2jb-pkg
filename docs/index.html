@@ -45,12 +45,12 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
 <body>
 <main>
   <section class="intro">
-    <h1>YouTube para PS5 en .pkg</h1>
-    <p>Dos piezas de Sony, unidas en un solo archivo listo para instalar.</p>
+    <h1 data-i="h1">YouTube para PS5 en .pkg</h1>
+    <p data-i="intro">Dos piezas de Sony, unidas en un solo archivo listo para instalar.</p>
     <svg id="dibujo" viewBox="0 0 464 130" role="img" aria-labelledby="dd">
-      <title id="dd">Las dos piezas que se unen: la app y la de tu región</title>
+      <title id="dd" data-i="dd">Las dos piezas que se unen: la app y la de tu región</title>
       <path fill="var(--app)" d="M16 0H334V50A18 18 0 1 0 334 80V130H16A16 16 0 0 1 0 114V16A16 16 0 0 1 16 0Z"/>
-      <text x="24" y="62" fill="#fff">App de YouTube</text><text class="mb" x="24" y="88" fill="#fff" id="mb"></text>
+      <text x="24" y="62" fill="#fff" data-i="ytapp">App de YouTube</text><text class="mb" x="24" y="88" fill="#fff" id="mb"></text>
       <g id="pr">
         <path fill="var(--region)" d="M334 0H424A16 16 0 0 1 440 16V114A16 16 0 0 1 424 130H334V80A18 18 0 1 1 334 50Z"/>
         <text x="352" y="62" fill="#000" id="rt"></text><text class="mb" x="352" y="88" fill="#000">26 MB</text>
@@ -58,48 +58,100 @@ h2{margin:0 0 10px;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-w
     </svg>
   </section>
   <form id="f">
-    <label for="fw">Firmware de tu PS5</label>
+    <label for="fw" data-i="lfw">Firmware de tu PS5</label>
     <select id="fw">
-      <option value="01.000.003" data-r="4.03_a_12.40" data-mb="82">4.03 a 12.40 (app 01.000.003)</option>
-      <option value="01.000.030" data-r="12.60_a_13.20" data-mb="76">12.60 a 13.20 (app 01.000.030)</option>
-      <option value="01.009.253" data-r="13.40_a_13.60" data-mb="81">13.40 a 13.60 (app 01.009.253)</option>
-      <option value="01.009.371" data-r="14.00_a_14.42" data-mb="82">14.00 a 14.42 (app 01.009.371)</option>
+      <option value="01.000.003" data-r="4.03_a_12.40" data-mb="82" data-dat="1" data-en="4.03 to 12.40 (app 01.000.003)">4.03 a 12.40 (app 01.000.003)</option>
+      <option value="01.000.030" data-r="12.60_a_13.20" data-mb="76" data-dat="1" data-en="12.60 to 13.20 (app 01.000.030)">12.60 a 13.20 (app 01.000.030)</option>
+      <option value="01.009.253" data-r="13.40_a_13.60" data-mb="81" data-dat="1" data-en="13.40 to 13.60 (app 01.009.253)">13.40 a 13.60 (app 01.009.253)</option>
+      <option value="01.009.371" data-r="14.00_a_14.42" data-mb="82" data-dat="0" data-en="14.00 to 14.42 (app 01.009.371)">14.00 a 14.42 (app 01.009.371)</option>
     </select>
-    <label for="reg">Región</label>
+    <label for="reg" data-i="lreg">Región</label>
     <select id="reg">
-      <option value="USA" data-t="PPSA01650" data-c="USA">Estados Unidos (PPSA01650)</option>
-      <option value="EUR" data-t="PPSA01651" data-c="Europa">Europa (PPSA01651)</option>
-      <option value="JPN" data-t="PPSA01652" data-c="Japón">Japón (PPSA01652)</option>
+      <option value="USA" data-t="PPSA01650" data-c="USA" data-ce="USA" data-en="United States (PPSA01650)">Estados Unidos (PPSA01650)</option>
+      <option value="EUR" data-t="PPSA01651" data-c="Europa" data-ce="Europe" data-en="Europe (PPSA01651)">Europa (PPSA01651)</option>
+      <option value="JPN" data-t="PPSA01652" data-c="Japón" data-ce="Japan" data-en="Japan (PPSA01652)">Japón (PPSA01652)</option>
     </select>
-    <button id="ir">Descargar</button>
+    <button id="ir" data-i="ir">Descargar</button>
     <p id="aviso" role="status"></p>
   </form>
 </main>
 <dialog id="d" aria-labelledby="dt">
-  <h2 id="dt">Se va a unir automáticamente</h2>
-  <p>Te llega un solo archivo de unos <span id="total"></span> MB con este nombre:</p>
+  <h2 id="dt" data-i="dt">Se va a unir automáticamente</h2>
+  <p id="ptotal">Te llega un solo archivo de unos <span id="total"></span> MB con este nombre:</p>
   <span id="nombre" class="dato"></span>
-  <p>Cuando esté instalado, copia <span class="nw">download0.dat</span> en esta carpeta de la PS5:</p>
+  <p id="pruta">Cuando esté instalado, copia <span class="nw">download0.dat</span> en esta carpeta de la PS5:</p>
   <span id="ruta" class="dato"></span>
-  <div class="b"><button id="si">Unir y descargar</button><button id="no" class="no">Cancelar</button></div>
+  <p id="datp" data-i="datp">Descarga el último download0.dat para esa versión:</p>
+  <a id="dat" class="dato" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#06381a;background:#a6f4b8;font-weight:800;cursor:pointer">download0.dat</a>
+  <div class="b"><button id="si" data-i="si">Unir y descargar</button><button id="no" class="no" data-i="no">Cancelar</button></div>
 </dialog>
 <script>
-// La página puede estar en GitHub o en el propio puente; la descarga la hace siempre el puente.
 const PUENTE = location.hostname.endsWith(".github.io") ? "https://y2jb-pkg.cacharrear.workers.dev" : "";
+const DAT = "https://github.com/itsPLK/ps5-y2jb-autoloader/releases/latest/download/download0.dat";
+const EN = !(navigator.language || "").toLowerCase().startsWith("es");
 const $ = (i) => document.getElementById(i), aviso = (t) => { $("aviso").textContent = t; };
+
+const T = {
+  h1:    ["YouTube para PS5 en .pkg", "YouTube for PS5 as a .pkg"],
+  intro: ["Dos piezas de Sony, unidas en un solo archivo listo para instalar.", "Two Sony pieces, joined into a single ready-to-install file."],
+  dd:    ["Las dos piezas que se unen: la app y la de tu region", "The two pieces that join: the app and your region's"],
+  ytapp: ["App de YouTube", "YouTube app"],
+  lfw:   ["Firmware de tu PS5", "Your PS5 firmware"],
+  lreg:  ["Region", "Region"],
+  ir:    ["Descargar", "Download"],
+  dt:    ["Se va a unir automaticamente", "It joins automatically"],
+  si:    ["Unir y descargar", "Join and download"],
+  no:    ["Cancelar", "Cancel"],
+  datp:  ["Descarga el ultimo download0.dat para esa version:", "Download the latest download0.dat for that version:"],
+  datno: ["Aun no hay download0.dat para 14.00 o superior.", "There's no download0.dat for 14.00 or higher yet."],
+  preview: ["Esto es una vista previa. La descarga funciona en la web publicada.", "This is a preview. The download works on the published site."],
+  prep:  ["Preparando la descarga\u2026", "Preparing the download\u2026"],
+  go:    ["Descarga en marcha. Mirala en las descargas de tu navegador.", "Download started. Check your browser's downloads."],
+  err:   ["Ahora mismo no se puede descargar. Prueba dentro de un rato.", "It can't download right now. Try again in a bit."],
+};
+// Textos con tilde en espanol (evitamos problemas de codificacion arriba):
+T.dd[0]    = "Las dos piezas que se unen: la app y la de tu regi\u00f3n";
+T.lreg[0]  = "Regi\u00f3n";
+T.dt[0]    = "Se va a unir autom\u00e1ticamente";
+T.datp[0]  = "Descarga el \u00faltimo download0.dat para esa versi\u00f3n:";
+T.datno[0] = "A\u00fan no hay download0.dat para 14.00 o superior.";
+T.go[0]    = "Descarga en marcha. M\u00edrala en las descargas de tu navegador.";
+const tr = (k) => T[k][EN ? 1 : 0];
+
+function i18n() {
+  const L = EN ? 1 : 0;
+  document.documentElement.lang = EN ? "en" : "es";
+  document.title = T.h1[L];
+  document.querySelectorAll("[data-i]").forEach((e) => { e.textContent = T[e.dataset.i][L]; });
+  if (EN) document.querySelectorAll("#fw option, #reg option").forEach((o) => { if (o.dataset.en) o.textContent = o.dataset.en; });
+  $("ptotal").innerHTML = EN
+    ? 'You\'ll get a single file of about <span id="total"></span> MB with this name:'
+    : 'Te llega un solo archivo de unos <span id="total"></span> MB con este nombre:';
+  $("pruta").innerHTML = EN
+    ? 'Once it\'s installed, copy <span class="nw">download0.dat</span> into this PS5 folder:'
+    : 'Cuando est\u00e9 instalado, copia <span class="nw">download0.dat</span> en esta carpeta de la PS5:';
+}
+
 const elegido = () => [$("fw").selectedOptions[0], $("reg").selectedOptions[0]];
 const pintar = () => {
   const [f, r] = elegido();
-  $("mb").textContent = f.dataset.mb + " MB"; $("rt").textContent = r.dataset.c;
+  $("mb").textContent = f.dataset.mb + " MB";
+  $("rt").textContent = EN ? r.dataset.ce : r.dataset.c;
   $("dibujo").classList.remove("unido"); aviso("");
 };
-$("fw").onchange = $("reg").onchange = pintar; pintar();
+$("fw").onchange = $("reg").onchange = pintar;
+i18n(); pintar();
+
 $("f").onsubmit = (e) => {
   e.preventDefault();
   const [f, r] = elegido();
   $("total").textContent = +f.dataset.mb + 26;
   $("nombre").textContent = `YouTube.${r.dataset.t}.${r.value}.${f.value}_${f.dataset.r}.pkg`;
   $("ruta").textContent = `/user/download/${r.dataset.t}`;
+  const hayDat = f.dataset.dat === "1";
+  $("dat").style.display = hayDat ? "block" : "none";
+  $("datp").textContent = hayDat ? tr("datp") : tr("datno");
+  if (hayDat) $("dat").href = DAT;
   aviso(""); $("d").showModal();
 };
 $("no").onclick = () => $("d").close();
@@ -107,17 +159,17 @@ $("si").onclick = async () => {
   $("d").close();
   if (!PUENTE && !/\.workers\.dev$|^127\.0\.0\.1$/.test(location.hostname)) {
     $("dibujo").classList.add("unido");
-    aviso("Esto es una vista previa. La descarga funciona en la web publicada."); return;
+    aviso(tr("preview")); return;
   }
   const url = `${PUENTE}/d/${$("reg").value}/${$("fw").value}`;
-  $("ir").disabled = true; aviso("Preparando la descarga…");
+  $("ir").disabled = true; aviso(tr("prep"));
   try {
-    const r = await fetch(url, { method: "HEAD" });
-    if (!r.ok) throw 0;
+    const res = await fetch(url, { method: "HEAD" });
+    if (!res.ok) throw 0;
     $("dibujo").classList.add("unido");
     location.href = url;
-    aviso("Descarga en marcha. Mírala en las descargas de tu navegador.");
-  } catch { aviso("Ahora mismo no se puede descargar. Prueba dentro de un rato."); }
+    aviso(tr("go"));
+  } catch { aviso(tr("err")); }
   $("ir").disabled = false;
 };
 </script>
