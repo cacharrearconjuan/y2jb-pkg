@@ -116,9 +116,11 @@ async function soporte() {
     if (r.ok) {
       const j = await r.json();
       p2jb.page = j.html_url || p2jb.page;
-      const as = (j.assets || []).slice().sort((a, b) =>
-        new Date(b.created_at || 0) - new Date(a.created_at || 0));
-      if (as.length) p2jb.last = as[0].name;
+      // El pack va en .zip (hay varias versiones y algun .exe suelto que no es el pack);
+      // cogemos el .zip subido mas recientemente. Si no hay .zip, no nombramos nada.
+      const zips = (j.assets || []).filter((a) => /\.zip$/i.test(a.name || ""))
+        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      if (zips.length) p2jb.last = zips[0].name;
     }
   } catch (e) { /* respaldo */ }
   if (!dats.length) {

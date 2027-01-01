@@ -129,6 +129,7 @@ const T = {
   datps: ["download0.dat · PSMacedo (todo junto)", "download0.dat · PSMacedo (all-in-one)"],
   datn:  ["itsPLK aun no tiene download0.dat para ese firmware.", "itsPLK has no download0.dat for that firmware yet."],
   last:  ["Ultima:", "Latest:"],
+  varias:["Hay varias versiones: elige la mas nueva.", "Several versions: pick the newest."],
   preview: ["Esto es una vista previa. La descarga funciona en la web publicada.", "This is a preview. The download works on the published site."],
   prep:  ["Preparando la descarga\u2026", "Preparing the download\u2026"],
   go:    ["Descarga en marcha. Mirala en las descargas de tu navegador.", "Download started. Check your browser's downloads."],
@@ -182,7 +183,7 @@ $("f").onsubmit = (e) => {
   const p2 = (SOP.p2jb && SOP.p2jb.page) || "https://github.com/ps4macedo/y2jb-p2jb/releases/latest";
   $("p2").href = p2;
   const ult = SOP.p2jb && SOP.p2jb.last;
-  $("p2n").textContent = ult ? (tr("last") + " " + ult) : "";
+  $("p2n").textContent = ult ? (tr("last") + " " + ult) : tr("varias");
   aviso(""); $("d").showModal();
 };
 $("no").onclick = () => $("d").close();
